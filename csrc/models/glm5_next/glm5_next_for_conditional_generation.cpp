@@ -46,6 +46,7 @@ create_glm5_next_model_config(std::shared_ptr<infinilm::config::ModelConfig> mod
     config["num_experts_per_tok"] = config.at("num_experts_per_tok");
 
     return model_config;
+}
 } // namespace infinilm::models::glm5_next
 
 namespace {
