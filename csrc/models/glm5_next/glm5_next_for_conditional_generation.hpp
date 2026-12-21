@@ -22,11 +22,6 @@ public:
     Output forward(const Input &input, global_state::ForwardContext &forward_context) const override;
 
 private:
-    void replace_multimodal_embeddings(
-        runtime::Tensor &inputs_embeds,
-        const Input &input,
-        global_state::ForwardContext &forward_context) const;
-
     size_t owner_tp_size_{1};
     size_t owner_pp_size_{1};
     size_t owner_pp_stage_{0};

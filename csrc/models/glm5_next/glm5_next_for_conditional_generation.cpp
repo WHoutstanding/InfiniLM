@@ -37,13 +37,6 @@ Glm5NextForConditionalGeneration::Glm5NextForConditionalGeneration(
     }
 }
 
-void Glm5NextForConditionalGeneration::replace_multimodal_embeddings(
-    infinilm::runtime::Tensor &,
-    const Input &,
-    global_state::ForwardContext &) const {
-    throw std::runtime_error("glm5_next: multimodal input is not supported currently");
-}
-
 InfinilmModel::Output Glm5NextForConditionalGeneration::forward(
     const Input &input, global_state::ForwardContext &forward_context) const {
     forward_context.require_runtime().assertOwnerThread();
@@ -67,11 +60,13 @@ create_glm5_next_model_config(std::shared_ptr<infinilm::config::ModelConfig> mod
         }
     }
 
+    // Preserve FP8 metadata for the model-specific loader while generic modules stay unquantized.
+    config["glm5_next_fp8_quantization_config"] = config.at("quantization_config");
+    config["quantization_config"] = nullptr;
+
     config["head_dim"] = config.at("qk_nope_head_dim").get<size_t>()
                        + config.at("qk_rope_head_dim").get<size_t>();
     config["num_experts"] = config.at("n_routed_experts");
-    config["norm_topk_prob"] = true;
-    config["e_score_correction_bias"] = true;
 
     if (model_config->get<int64_t>("hidden_size") <= 0
         || model_config->get<int64_t>("vocab_size") <= 0
